@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image Resizer</title>
+    <link rel="stylesheet" href="/core.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>&#128444;&#65039; Image Resizer</h1>
+      <p class="sub">Upload an image and get 6 optimised output files &mdash; JPG + WebP at three responsive sizes.</p>
+
+      <div class="card">
+        <div class="drop" id="drop">
+          <input type="file" id="fileInput" accept="image/*" />
+          <div class="drop-icon">&#128444;&#65039;</div>
+          <div class="drop-text">
+            Drag &amp; drop here, or <label for="fileInput"><b>browse your files</b></label>
+          </div>
+          <div class="drop-meta">PNG &middot; JPG &middot; WebP &middot; GIF &middot; AVIF &mdash; max 10 MB</div>
+        </div>
+        <div class="chosen" id="chosen">
+          <img class="preview-thumb" id="previewThumb" src="" alt="preview" />
+          <div class="chosen-info">
+            <span class="chosen-name" id="chosenName"></span>
+            <span class="chosen-size" id="chosenSize"></span>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="uploadBtn" disabled>Upload &amp; Resize</button>
+      </div>
+
+      <div class="notice err" id="errMsg" hidden></div>
+      <div class="notice loading" id="loadMsg" hidden>Processing image, please wait&hellip;</div>
+
+      <div id="results" hidden>
+        <div class="results-header">
+          <p class="results-meta" id="resultsMeta"></p>
+          <button class="btn btn-reset" id="resetBtn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            Upload another image
+          </button>
+        </div>
+        <div class="card">
+          <div class="orig-bar">
+            <label>Original saved as:</label>
+            <code id="origName"></code>
+          </div>
+          <div class="section-title">Output Files</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Variant</th>
+                <th>Filename</th>
+                <th>Dimensions</th>
+                <th>Format</th>
+                <th>Size</th>
+              </tr>
+            </thead>
+            <tbody id="tBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Responsive &lt;picture&gt; Snippet</div>
+          <div class="snippet-header">
+            <button class="btn btn-copy" id="copyBtn">Copy</button>
+          </div>
+          <div class="snippet" id="snippet"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var drop = document.getElementById("drop");
+        var fileInput = document.getElementById("fileInput");
+        var chosen = document.getElementById("chosen");
+        var chosenName = document.getElementById("chosenName");
+        var chosenSize = document.getElementById("chosenSize");
+        var previewThumb = document.getElementById("previewThumb");
+        var previewUrl = null;
+        var uploadBtn = document.getElementById("uploadBtn");
+        var errMsg = document.getElementById("errMsg");
+        var loadMsg = document.getElementById("loadMsg");
+        var results = document.getElementById("results");
+        var origName = document.getElementById("origName");
+        var tBody = document.getElementById("tBody");
+        var snippet = document.getElementById("snippet");
+        var copyBtn = document.getElementById("copyBtn");
+        var resetBtn = document.getElementById("resetBtn");
+        var resultsMeta = document.getElementById("resultsMeta");
+
+        var selectedFile = null;
+
+        function resetAll() {
+          selectedFile = null;
+          fileInput.value = "";
+          if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+          }
+          previewThumb.src = "";
+          chosen.classList.remove("visible");
+          uploadBtn.disabled = true;
+          errMsg.setAttribute("hidden", "");
+          results.setAttribute("hidden", "");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function formatBytes(n) {
+          if (n < 1024) return n + " B";
+          if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+          return (n / 1048576).toFixed(2) + " MB";
+        }
+
+        function escHtml(s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function showErr(msg) {
+          errMsg.textContent = msg;
+          errMsg.removeAttribute("hidden");
+        }
+
+        function pickFile(f) {
+          if (!f) return;
+          if (!f.type.startsWith("image/")) {
+            showErr("Please select an image file.");
+            return;
+          }
+          selectedFile = f;
+          chosenName.textContent = f.name;
+          chosenSize.textContent = formatBytes(f.size);
+          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          previewUrl = URL.createObjectURL(f);
+          previewThumb.src = previewUrl;
+          chosen.classList.add("visible");
+          uploadBtn.disabled = false;
+          errMsg.setAttribute("hidden", "");
+          results.setAttribute("hidden", "");
+        }
+
+        fileInput.addEventListener("change", function () {
+          if (fileInput.files[0]) pickFile(fileInput.files[0]);
+        });
+
+        drop.addEventListener("dragover", function (e) {
+          e.preventDefault();
+          drop.classList.add("over");
+        });
+        drop.addEventListener("dragleave", function () {
+          drop.classList.remove("over");
+        });
+        drop.addEventListener("drop", function (e) {
+          e.preventDefault();
+          drop.classList.remove("over");
+          if (e.dataTransfer.files[0]) pickFile(e.dataTransfer.files[0]);
+        });
+
+        uploadBtn.addEventListener("click", function () {
+          if (!selectedFile) return;
+          uploadBtn.disabled = true;
+          errMsg.setAttribute("hidden", "");
+          results.setAttribute("hidden", "");
+          loadMsg.removeAttribute("hidden");
+
+          var fd = new FormData();
+          fd.append("image", selectedFile);
+
+          fetch("/upload", { method: "POST", body: fd })
+            .then(function (res) {
+              return res.json();
+            })
+            .then(function (data) {
+              loadMsg.setAttribute("hidden", "");
+              uploadBtn.disabled = false;
+              if (!data.success) {
+                showErr(data.error || "Upload failed.");
+                return;
+              }
+              renderResults(data);
+            })
+            .catch(function (e) {
+              loadMsg.setAttribute("hidden", "");
+              uploadBtn.disabled = false;
+              showErr("Network error: " + e.message);
+            });
+        });
+
+        var variantBadge = { small: "v-sm", medium: "v-md", large: "v-lg" };
+
+        function getFile(outputs, variant, format) {
+          for (var i = 0; i < outputs.length; i++) {
+            var o = outputs[i];
+            if (o.variant === variant && o.file.slice(-(format.length + 1)) === "." + format) return o.file;
+          }
+          return "";
+        }
+
+        resetBtn.addEventListener("click", resetAll);
+
+        function renderResults(data) {
+          origName.textContent = data.original;
+          resultsMeta.textContent = data.outputs.length + " files generated from " + data.original;
+
+          tBody.innerHTML = data.outputs
+            .map(function (o) {
+              var ext = o.file.split(".").pop().toUpperCase();
+              var bc = variantBadge[o.variant] || "";
+              return (
+                "<tr>" +
+                '<td><span class="badge ' +
+                bc +
+                '">' +
+                escHtml(o.variant) +
+                "</span></td>" +
+                "<td><code>" +
+                escHtml(o.file) +
+                "</code></td>" +
+                "<td>" +
+                o.width +
+                " &times; " +
+                o.height +
+                "</td>" +
+                '<td><span class="ext-badge">' +
+                escHtml(ext) +
+                "</span></td>" +
+                "<td>" +
+                formatBytes(o.size) +
+                "</td>" +
+                "</tr>"
+              );
+            })
+            .join("");
+
+          var smW = getFile(data.outputs, "small", "webp");
+          var smJ = getFile(data.outputs, "small", "jpg");
+          var mdW = getFile(data.outputs, "medium", "webp");
+          var mdJ = getFile(data.outputs, "medium", "jpg");
+          var lgW = getFile(data.outputs, "large", "webp");
+          var lgJ = getFile(data.outputs, "large", "jpg");
+
+          snippet.textContent =
+            "<picture>\n" +
+            '  <source srcset="' +
+            smW +
+            '" type="image/webp" media="(max-width: 320px)">\n' +
+            '  <source srcset="' +
+            smJ +
+            '" type="image/jpeg" media="(max-width: 320px)">\n' +
+            '  <source srcset="' +
+            mdW +
+            '" type="image/webp" media="(max-width: 768px)">\n' +
+            '  <source srcset="' +
+            mdJ +
+            '" type="image/jpeg" media="(max-width: 768px)">\n' +
+            '  <source srcset="' +
+            lgW +
+            '" type="image/webp">\n' +
+            '  <source srcset="' +
+            lgJ +
+            '" type="image/jpeg">\n' +
+            '  <img src="' +
+            lgJ +
+            '" alt="" loading="lazy">\n' +
+            "</picture>";
+
+          results.removeAttribute("hidden");
+        }
+
+        copyBtn.addEventListener("click", function () {
+          var text = snippet.textContent;
+          function done() {
+            copyBtn.textContent = "Copied!";
+            setTimeout(function () {
+              copyBtn.textContent = "Copy";
+            }, 2000);
+          }
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+          function fallbackCopy() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

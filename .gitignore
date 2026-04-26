@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# User-uploaded originals and resized output (runtime data, not source)
+uploads/
+output/
+
+# Image files (explicit — covers any that escape the directories above)
+*.jpg
+*.jpeg
+*.webp
+*.png
+*.gif
+*.avif
+*.tiff
+*.tif
+*.bmp
+*.svg
+*.ico
+*.heic
+*.heif
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Build / temp
+dist/
+tmp/

@@ -1,0 +1,388 @@
+/* ── Reset ─────────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Design tokens — shadcn/ui zinc dark ───────────────────────────────────── */
+:root {
+  --bg: #09090b; /* zinc-950 */
+  --card: #18181b; /* zinc-900 */
+  --card-hover: #1f1f23;
+  --border: #27272a; /* zinc-800 */
+  --border-focus: #52525b; /* zinc-600 */
+  --input-bg: #18181b;
+  --primary: #ffffff;
+  --primary-fg: #09090b;
+  --muted: #27272a;
+  --muted-fg: #71717a; /* zinc-500 */
+  --fg: #fafafa; /* zinc-50 */
+  --fg-sub: #a1a1aa; /* zinc-400 */
+  --destructive: #f87171;
+  --destructive-bg: #2d1515;
+  --destructive-border: #7f1d1d;
+  --info: #60a5fa;
+  --info-bg: #0f1e35;
+  --info-border: #1e3a5f;
+  --success-bg: #14532d1a;
+  --v-sm-bg: #14532d26;
+  --v-sm-fg: #4ade80;
+  --v-md-bg: #1e3a5f26;
+  --v-md-fg: #60a5fa;
+  --v-lg-bg: #3b0764 26;
+  --v-lg-fg: #c084fc;
+  --radius: 0.5rem;
+  --font-mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+}
+
+/* ── Base ───────────────────────────────────────────────────────────────────── */
+body {
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100vh;
+  padding: 2.5rem 1rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────────── */
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.25rem;
+}
+.sub {
+  color: var(--fg-sub);
+  font-size: 0.875rem;
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+/* ── Card ───────────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+/* ── Drop zone ──────────────────────────────────────────────────────────────── */
+.drop {
+  border: 1px dashed var(--border-focus);
+  border-radius: var(--radius);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+  background: transparent;
+}
+.drop:hover,
+.drop.over {
+  border-color: var(--fg-sub);
+  background: #ffffff08;
+}
+.drop input[type="file"] {
+  display: none;
+}
+.drop-icon {
+  font-size: 2rem;
+  line-height: 1;
+  margin-bottom: 0.625rem;
+  opacity: 0.7;
+}
+.drop-text {
+  color: var(--fg-sub);
+  font-size: 0.875rem;
+}
+.drop-text b {
+  color: var(--fg);
+  cursor: pointer;
+  font-weight: 500;
+}
+.drop-text b:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.drop-meta {
+  font-size: 0.75rem;
+  color: var(--muted-fg);
+  margin-top: 0.35rem;
+}
+
+/* ── Chosen file row ────────────────────────────────────────────────────────── */
+.chosen {
+  margin-top: 0.875rem;
+  padding: 0.75rem;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  display: none;
+  align-items: center;
+  gap: 0.875rem;
+}
+.chosen.visible {
+  display: flex;
+}
+
+.preview-thumb {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: calc(var(--radius) - 2px);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  display: block;
+}
+.chosen-info {
+  flex: 1;
+  min-width: 0;
+}
+.chosen-name {
+  font-weight: 500;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.chosen-size {
+  font-size: 0.75rem;
+  color: var(--muted-fg);
+  margin-top: 0.15rem;
+  display: block;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background 0.15s,
+    opacity 0.15s;
+  line-height: 1.25;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-fg);
+  margin-top: 0.875rem;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #e4e4e7;
+}
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-copy {
+  background: transparent;
+  color: var(--fg-sub);
+  border-color: var(--border);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+}
+.btn-copy:hover {
+  background: var(--muted);
+  color: var(--fg);
+}
+
+/* ── Notices ────────────────────────────────────────────────────────────────── */
+.notice {
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  border: 1px solid;
+}
+.err {
+  background: var(--destructive-bg);
+  color: var(--destructive);
+  border-color: var(--destructive-border);
+}
+.loading {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
+/* ── Section title ──────────────────────────────────────────────────────────── */
+.section-title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.875rem;
+}
+
+/* ── Orig bar ───────────────────────────────────────────────────────────────── */
+.orig-bar {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.875rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.orig-bar label {
+  color: var(--muted-fg);
+  font-size: 0.8rem;
+}
+
+/* ── Table ──────────────────────────────────────────────────────────────────── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+thead th {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-fg);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+tbody td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+tbody tr:last-child td {
+  border-bottom: none;
+}
+tbody tr:hover td {
+  background: #ffffff05;
+}
+
+/* ── Badges ─────────────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: calc(var(--radius) * 0.6);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid transparent;
+}
+.v-sm {
+  background: #14532d26;
+  color: #4ade80;
+  border-color: #14532d60;
+}
+.v-md {
+  background: #1e3a5f26;
+  color: #60a5fa;
+  border-color: #1e3a5f60;
+}
+.v-lg {
+  background: #3b076426;
+  color: #c084fc;
+  border-color: #3b076460;
+}
+
+.ext-badge {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: calc(var(--radius) * 0.6);
+  font-size: 0.65rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  background: var(--muted);
+  color: var(--fg-sub);
+  border: 1px solid var(--border);
+}
+
+/* ── Code / monospace ───────────────────────────────────────────────────────── */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  background: var(--muted);
+  padding: 0.1em 0.35em;
+  border-radius: calc(var(--radius) * 0.5);
+  border: 1px solid var(--border);
+  color: var(--fg);
+}
+
+/* ── Snippet block ──────────────────────────────────────────────────────────── */
+.snippet-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.625rem;
+}
+.snippet {
+  background: #0a0a0b;
+  color: #a5b4fc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.75;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* ── Results header ─────────────────────────────────────────────────────────── */
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+.results-meta {
+  font-size: 0.8rem;
+  color: var(--muted-fg);
+}
+
+.btn-reset {
+  background: transparent;
+  color: #d4d4d8;
+  border: 1px solid #3f3f46;
+  padding: 0.35rem 0.875rem;
+  font-size: 0.8rem;
+  gap: 0.35rem;
+}
+.btn-reset:hover {
+  background: var(--muted);
+  color: #ffffff;
+  border-color: #71717a;
+}
+
+/* ── Utilities ──────────────────────────────────────────────────────────────── */
+[hidden] {
+  display: none !important;
+}
