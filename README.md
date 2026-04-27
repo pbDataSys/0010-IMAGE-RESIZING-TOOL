@@ -22,11 +22,11 @@ Built with [Hono](https://hono.dev/), [Sharp](https://sharp.pixelplumbing.com/),
 
 For a source file named `my-photo.jpg`, the tool generates:
 
-| Variant | Max dimensions | JPG output | WebP output |
-|---------|---------------|------------|-------------|
-| Small   | 320 × 320 px  | `my-photo_sm.jpg`  | `my-photo_sm.webp`  |
-| Medium  | 768 × 768 px  | `my-photo_md.jpg`  | `my-photo_md.webp`  |
-| Large   | 1920 × 1080 px | `my-photo_lg.jpg` | `my-photo_lg.webp`  |
+| Variant | Max dimensions | JPG output        | WebP output        |
+| ------- | -------------- | ----------------- | ------------------ |
+| Small   | 320 × 320 px   | `my-photo_sm.jpg` | `my-photo_sm.webp` |
+| Medium  | 768 × 768 px   | `my-photo_md.jpg` | `my-photo_md.webp` |
+| Large   | 1920 × 1080 px | `my-photo_lg.jpg` | `my-photo_lg.webp` |
 
 All outputs use quality **85%**. Filenames are automatically lowercased and hyphenated (e.g. `My Great Photo.JPG` → `my-great-photo_sm.jpg`).
 
@@ -34,13 +34,13 @@ All outputs use quality **85%**. Filenames are automatically lowercased and hyph
 
 ## Tech Stack
 
-| Layer | Library |
-|-------|---------|
+| Layer            | Library                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------- |
 | Server framework | [Hono](https://hono.dev/) v4 + [@hono/node-server](https://github.com/honojs/node-server) |
-| Image processing | [Sharp](https://sharp.pixelplumbing.com/) v0.33 |
-| File upload | [Multer](https://github.com/expressjs/multer) v2 |
-| Frontend | Vanilla JS, HTML5, CSS3 (no build step) |
-| Runtime | Node.js (ES modules, v18+) |
+| Image processing | [Sharp](https://sharp.pixelplumbing.com/) v0.33                                           |
+| File upload      | [Multer](https://github.com/expressjs/multer) v2                                          |
+| Frontend         | Vanilla JS, HTML5, CSS3 (no build step)                                                   |
+| Runtime          | Node.js (ES modules, v18+)                                                                |
 
 ---
 
@@ -85,13 +85,13 @@ The tool auto-generates a responsive HTML snippet like this:
 
 ```html
 <picture>
-  <source srcset="my-photo_sm.webp" type="image/webp" media="(max-width: 320px)">
-  <source srcset="my-photo_sm.jpg"  type="image/jpeg" media="(max-width: 320px)">
-  <source srcset="my-photo_md.webp" type="image/webp" media="(max-width: 768px)">
-  <source srcset="my-photo_md.jpg"  type="image/jpeg" media="(max-width: 768px)">
-  <source srcset="my-photo_lg.webp" type="image/webp">
-  <source srcset="my-photo_lg.jpg"  type="image/jpeg">
-  <img src="my-photo_lg.jpg" alt="" loading="lazy">
+  <source srcset="my-photo_sm.webp" type="image/webp" media="(max-width: 320px)" />
+  <source srcset="my-photo_sm.jpg" type="image/jpeg" media="(max-width: 320px)" />
+  <source srcset="my-photo_md.webp" type="image/webp" media="(max-width: 768px)" />
+  <source srcset="my-photo_md.jpg" type="image/jpeg" media="(max-width: 768px)" />
+  <source srcset="my-photo_lg.webp" type="image/webp" />
+  <source srcset="my-photo_lg.jpg" type="image/jpeg" />
+  <img src="my-photo_lg.jpg" alt="" loading="lazy" />
 </picture>
 ```
 
@@ -110,8 +110,8 @@ npm run dev
 
 ## Configuration
 
-| Variable | Default | Description |
-|----------|---------|-------------|
+| Variable | Default | Description                |
+| -------- | ------- | -------------------------- |
 | `PORT`   | `3000`  | Port the server listens on |
 
 ```bash
@@ -139,23 +139,23 @@ Upload an image for processing.
   "success": true,
   "original": "my-photo.jpg",
   "outputs": [
-    { "variant": "small",  "file": "my-photo_sm.jpg",  "width": 320, "height": 240, "size": 12345 },
-    { "variant": "small",  "file": "my-photo_sm.webp", "width": 320, "height": 240, "size": 9876  },
-    { "variant": "medium", "file": "my-photo_md.jpg",  "width": 768, "height": 576, "size": 54321 },
+    { "variant": "small", "file": "my-photo_sm.jpg", "width": 320, "height": 240, "size": 12345 },
+    { "variant": "small", "file": "my-photo_sm.webp", "width": 320, "height": 240, "size": 9876 },
+    { "variant": "medium", "file": "my-photo_md.jpg", "width": 768, "height": 576, "size": 54321 },
     { "variant": "medium", "file": "my-photo_md.webp", "width": 768, "height": 576, "size": 43210 },
-    { "variant": "large",  "file": "my-photo_lg.jpg",  "width": 1920,"height": 1440,"size": 98765 },
-    { "variant": "large",  "file": "my-photo_lg.webp", "width": 1920,"height": 1440,"size": 76543 }
+    { "variant": "large", "file": "my-photo_lg.jpg", "width": 1920, "height": 1440, "size": 98765 },
+    { "variant": "large", "file": "my-photo_lg.webp", "width": 1920, "height": 1440, "size": 76543 }
   ]
 }
 ```
 
 **Error responses**
 
-| Status | Meaning |
-|--------|---------|
-| 400    | No file provided |
-| 413    | File exceeds 10 MB limit |
-| 415    | File is not an image |
+| Status | Meaning                      |
+| ------ | ---------------------------- |
+| 400    | No file provided             |
+| 413    | File exceeds 10 MB limit     |
+| 415    | File is not an image         |
 | 500    | Server-side processing error |
 
 ---
